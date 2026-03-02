@@ -36,7 +36,7 @@ public class SecurityConfig {
     private final WebConfig webConfig;
 
     private final static String[] freePath = {
-            "/member/request/signIn", "/member/request/signUp", "/member/logout", "/mail/**"
+             "/member/request/signUp", "/member/logout", "/mail/**"
     };
     private final static String[] adminPath = {
             "/ingredient", "/ingredient/**", "/product", "/product/**", "/cosmetic", "/cosmetic/**"

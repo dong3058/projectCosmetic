@@ -71,4 +71,7 @@ public class RedisUserInfoService {
     public Boolean existRefreshToken(Long memberId){
         return  redisTemplate.opsForValue().get(userRefreshTokenKey+memberId)!=null;
     }
+
+
+
 }

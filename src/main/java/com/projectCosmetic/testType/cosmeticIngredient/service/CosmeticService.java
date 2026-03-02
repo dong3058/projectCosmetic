@@ -4,6 +4,8 @@ import com.projectCosmetic.testType.cosmeticIngredient.domain.CosIngredient;
 import com.projectCosmetic.testType.cosmeticIngredient.domain.Cosmetic;
 import com.projectCosmetic.testType.cosmeticIngredient.domain.Ingredient;
 import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticCreateRequest;
+import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticPageRequest;
+import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticReadRequest;
 import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticUpdateRequest;
 import com.projectCosmetic.testType.cosmeticIngredient.dto.response.CosmeticResponse;
 import com.projectCosmetic.testType.cosmeticIngredient.repository.CosIngredientRepository;
@@ -12,7 +14,6 @@ import com.projectCosmetic.testType.cosmeticIngredient.repository.IngredientRepo
 import com.projectCosmetic.testType.cosmeticIngredient.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -62,13 +63,13 @@ public class CosmeticService {
     }
 
     @Transactional(readOnly = true)
-    public CosmeticResponse readOne(Long id) {
-        return productRepository.getOneCosmeticInfo(id);
+    public CosmeticResponse readOne(Long id, CosmeticReadRequest request) {
+        return productRepository.getOneCosmeticInfo(id, request.getCountry());
     }
 
     @Transactional(readOnly = true)
-    public Page<CosmeticResponse> readAll(Pageable pageable) {
-        return productRepository.getPagedCosmeticInfo(pageable);
+    public Page<CosmeticResponse> readAll(CosmeticPageRequest request) {
+        return productRepository.getPagedCosmeticInfo(request.toPageable(), request.getCountry());
     }
 
     public CosmeticResponse update(Long id, CosmeticUpdateRequest request) {
