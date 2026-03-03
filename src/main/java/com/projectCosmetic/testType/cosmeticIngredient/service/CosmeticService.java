@@ -12,6 +12,8 @@ import com.projectCosmetic.testType.cosmeticIngredient.repository.CosIngredientR
 import com.projectCosmetic.testType.cosmeticIngredient.repository.CosmeticRepository;
 import com.projectCosmetic.testType.cosmeticIngredient.repository.IngredientRepository;
 import com.projectCosmetic.testType.cosmeticIngredient.repository.ProductRepository;
+import com.projectCosmetic.testType.recommend.service.RecommendCosmeticService;
+import com.projectCosmetic.testType.util.aop.annotation.ImgAnnotation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
@@ -30,6 +32,7 @@ public class CosmeticService {
     private final IngredientRepository ingredientRepository;
     private final CosIngredientRepository cosIngredientRepository;
     private final ProductRepository productRepository;
+    private final RecommendCosmeticService recommendCosmeticService;
 
     public CosmeticResponse create(CosmeticCreateRequest request) {
         // 1. Cosmetic 저장
@@ -59,15 +62,20 @@ public class CosmeticService {
 
         cosIngredientRepository.saveAll(cosIngredients);
 
+        // 추천 효과 등록 (요청에 effects가 있을 때만 생성)
+        recommendCosmeticService.create(cosmetic, request.getEffects());
+
         return CosmeticResponse.of(cosmetic, ingredientNames);
     }
 
     @Transactional(readOnly = true)
+    @ImgAnnotation
     public CosmeticResponse readOne(Long id, CosmeticReadRequest request) {
         return productRepository.getOneCosmeticInfo(id, request.getCountry());
     }
 
     @Transactional(readOnly = true)
+    @ImgAnnotation
     public Page<CosmeticResponse> readAll(CosmeticPageRequest request) {
         return productRepository.getPagedCosmeticInfo(request.toPageable(), request.getCountry());
     }
@@ -88,6 +96,7 @@ public class CosmeticService {
         Cosmetic cosmetic = cosmeticRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("화장품을 찾을 수 없습니다."));
         cosIngredientRepository.deleteAllByCosmeticId(id);
+        recommendCosmeticService.deleteAllByCosmeticId(id);
         cosmeticRepository.delete(cosmetic);
     }
 }

@@ -1,7 +1,7 @@
 package com.projectCosmetic.testType.cosmeticIngredient.dto.request;
 
 import com.projectCosmetic.testType.util.Country;
-import com.projectCosmetic.testType.util.LangExtension;
+import com.projectCosmetic.testType.util.aop.extension.LangExtension;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;

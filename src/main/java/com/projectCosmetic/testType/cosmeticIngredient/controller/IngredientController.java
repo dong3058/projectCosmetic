@@ -27,7 +27,7 @@ public class IngredientController {
 
     private final IngredientService ingredientService;
 
-    @PostMapping
+    @PostMapping("/admin/create")
     public ResponseEntity<IngredientResponse> create(@RequestBody @Valid IngredientCreateRequest request) {
         return ResponseEntity.ok(ingredientService.create(request));
     }
@@ -38,13 +38,13 @@ public class IngredientController {
         return ResponseEntity.ok(ingredientService.readAll(pageable));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/admin/update/{id}")
     public ResponseEntity<IngredientResponse> update(@PathVariable Long id,
                                                      @RequestBody IngredientUpdateRequest request) {
         return ResponseEntity.ok(ingredientService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/admin/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         ingredientService.delete(id);
         return ResponseEntity.noContent().build();

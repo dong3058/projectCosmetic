@@ -4,11 +4,17 @@ import com.projectCosmetic.testType.cosmeticIngredient.domain.Effect;
 import com.projectCosmetic.testType.member.domain.Member;
 import com.projectCosmetic.testType.member.service.SecurityMemberReadService;
 import com.projectCosmetic.testType.personalInfo.domain.PersonalInfo;
+import com.projectCosmetic.testType.personalInfo.domain.QPersonalInfo;
 import com.projectCosmetic.testType.personalInfo.dto.request.PersonalInfoCreateRequest;
 import com.projectCosmetic.testType.personalInfo.dto.request.PersonalInfoUpdateRequest;
 import com.projectCosmetic.testType.personalInfo.dto.response.PersonalInfoResponse;
 import com.projectCosmetic.testType.redis.service.RedisPersonalInfoService;
 import com.projectCosmetic.testType.personalInfo.repository.PersonalInfoRepository;
+import com.querydsl.core.Tuple;
+import com.querydsl.core.types.EntityPath;
+import com.querydsl.core.types.Projections;
+import com.querydsl.jpa.impl.JPAQuery;
+import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import static com.projectCosmetic.testType.personalInfo.domain.QPersonalInfo.*;
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -27,6 +35,7 @@ public class PersonalInfoService {
     private final PersonalInfoRepository personalInfoRepository;
     private final SecurityMemberReadService securityMemberReadService;
     private final RedisPersonalInfoService redisPersonalInfoService;
+    private final JPAQueryFactory jpaQueryFactory;
 
     /**
      * Effect enum 개수만큼 PersonalInfo 생성
@@ -112,12 +121,16 @@ public class PersonalInfoService {
         if (cached != null) {
             return cached;
         }
-
-        // 2. 캐시 미스 → DB 조회
-        List<PersonalInfoResponse> result = personalInfoRepository.findAllByMember(member).stream()
-                .map(PersonalInfoResponse::from)
-                .collect(Collectors.toList());
-
+        List<PersonalInfoResponse> result=jpaQueryFactory.select(Projections.constructor(
+                PersonalInfoResponse.class,
+                personalInfo.id,
+                personalInfo.effect,
+                personalInfo.score
+                ))
+                .from(personalInfo)
+                .where(personalInfo.member.eq(member))
+                .orderBy(personalInfo.score.desc())
+                .fetch();
         // 3. Redis에 캐싱
         if (!result.isEmpty()) {
             redisPersonalInfoService.save(member.getId(), result);

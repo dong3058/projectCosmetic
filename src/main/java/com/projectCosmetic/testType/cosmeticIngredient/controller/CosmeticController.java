@@ -6,14 +6,13 @@ import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticReadR
 import com.projectCosmetic.testType.cosmeticIngredient.dto.request.CosmeticUpdateRequest;
 import com.projectCosmetic.testType.cosmeticIngredient.dto.response.CosmeticResponse;
 import com.projectCosmetic.testType.cosmeticIngredient.service.CosmeticService;
-import com.projectCosmetic.testType.util.LanguageAnnotation;
+import com.projectCosmetic.testType.util.aop.annotation.LanguageAnnotation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -28,7 +27,7 @@ public class CosmeticController {
 
     private final CosmeticService cosmeticService;
 
-    @PostMapping
+    @PostMapping("/admin/create")
     public ResponseEntity<CosmeticResponse> create(@RequestBody @Valid CosmeticCreateRequest request) {
         return ResponseEntity.ok(cosmeticService.create(request));
     }
@@ -41,17 +40,17 @@ public class CosmeticController {
 
     @LanguageAnnotation
     @GetMapping
-    public ResponseEntity<Page<CosmeticResponse>> readAll(@ModelAttribute CosmeticPageRequest request) {
+    public ResponseEntity<Page<CosmeticResponse>> readAll(@RequestBody CosmeticPageRequest request) {
         return ResponseEntity.ok(cosmeticService.readAll(request));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/admin/update/{id}")
     public ResponseEntity<CosmeticResponse> update(@PathVariable Long id,
                                                    @RequestBody CosmeticUpdateRequest request) {
         return ResponseEntity.ok(cosmeticService.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/admin.delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         cosmeticService.delete(id);
         return ResponseEntity.noContent().build();
